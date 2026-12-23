@@ -3,7 +3,11 @@ name: Build Android APK
 on:
   push:
     branches: [main, master]
+    tags: ['v*']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -36,8 +40,23 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload Ink & Reel APK
+      - name: Prepare named APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk InkAndReel-debug.apk
+
+      - name: Upload Ink & Reel APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: InkAndReel-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: InkAndReel-debug.apk
+
+      - name: Attach APK to GitHub Release v1.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 InkAndReel-debug.apk --clobber
+          else
+            gh release create v1.0.0 InkAndReel-debug.apk \
+              --title "INK & REEL v1.0.0 (Android APK)" \
+              --notes "Прямая загрузка Android APK для INK & REEL — Затерянная Студия."
+          fi
