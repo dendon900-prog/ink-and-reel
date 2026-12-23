@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#140f0c" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23e0a938' stroke='%231b1410' stroke-width='4'/><path d='M32 10 C46 24 48 44 32 52 C16 44 18 24 32 10Z' fill='%231b1410'/></svg>"
+    />
+    <meta
+      name="description"
+      content="Ink & Reel — мобильная 2D метроидвания в стиле мультфильмов 1930-х: 4 локации студии, амулеты, Барон Тромбон и трёхфазный босс Маэстро Киноплёнка."
+    />
+    <title>INK &amp; REEL — Затерянная Студия</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage-wrap">
+        <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+        <!-- Top-right quick buttons -->
+        <div id="top-actions" class="hidden">
+          <button id="btn-touch-toggle" class="mini-btn" title="Показать/скрыть сенсорные кнопки">🎮</button>
+          <button id="btn-mute" class="mini-btn" title="Звук">🔊</button>
+          <button id="btn-pause" class="mini-btn" title="Меню">☰</button>
+        </div>
+
+        <!-- Contextual Bench Charm Button -->
+        <button id="btn-bench-charms" class="bench-fab hidden">✦ АМУЛЕТЫ (2 слота)</button>
+
+        <!-- Mobile Multi-Touch Controls (Android Landscape) -->
+        <div id="touch-controls" class="hidden">
+          <!-- Floating dynamic left thumbstick covering left 42% of lower screen -->
+          <div id="joystick-zone">
+            <div id="joystick-base">
+              <div id="joystick-knob"></div>
+            </div>
+          </div>
+
+          <div id="action-pad">
+            <div class="ink-row">
+              <button class="act-btn act-ink" data-btn="blast" id="tbtn-blast">
+                <span class="act-main">ЗАЛП</span>
+                <span class="act-sub">33%</span>
+              </button>
+              <button class="act-btn act-heal" data-btn="heal" id="tbtn-heal">
+                <span class="act-main">ХИЛ</span>
+                <span class="act-sub">33%</span>
+              </button>
+            </div>
+            <div class="combat-cluster">
+              <button class="act-btn act-parry" data-btn="parry" id="tbtn-parry">
+                <span class="act-main">ПАРИР</span>
+              </button>
+              <button class="act-btn act-dash" data-btn="dash" id="tbtn-dash">
+                <span class="act-main">РЫВОК</span>
+              </button>
+              <button class="act-btn act-slash" data-btn="slash" id="tbtn-slash">
+                <span class="act-main">УДАР</span>
+              </button>
+              <button class="act-btn act-jump" data-btn="jump" id="tbtn-jump">
+                <span class="act-main">ПРЫЖОК</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1930s Vintage Title Overlay -->
+        <div id="overlay-title" class="overlay-screen">
+          <div class="vintage-card title-card">
+            <div class="card-inner">
+              <div class="title-header">
+                <img id="title-emblem" alt="Ink & Reel" />
+                <div class="title-copy">
+                  <div class="studio-stamp">1934 • CARTOON METROIDVANIA • DELUXE</div>
+                  <h1>INK &amp; REEL</h1>
+                  <p class="subtitle">Затерянная Студия • 4 зоны, амулеты, 2 босса</p>
+                </div>
+                <div id="title-records" class="records-box hidden"></div>
+              </div>
+
+              <!-- Difficulty & Charms Row -->
+              <div class="setup-bar">
+                <div class="diff-group">
+                  <span class="setup-label">Сложность:</span>
+                  <button id="btn-diff-normal" class="chip-btn active">Обычный</button>
+                  <button id="btn-diff-expert" class="chip-btn expert">★ Мастер 1934</button>
+                </div>
+                <button id="btn-open-charms-title" class="chip-btn charm-open">
+                  ✦ Амулеты (<span id="title-charm-count">1/2</span>)
+                </button>
+              </div>
+
+              <div class="title-buttons">
+                <button id="btn-play-story" class="vintage-btn primary">
+                  ▶ НАЧАТЬ ПРИКЛЮЧЕНИЕ
+                  <span>Мастерская → Кинобудка → Катакомбы → Босс</span>
+                </button>
+                <button id="btn-play-boss" class="vintage-btn accent">
+                  ★ СРАЗУ К БОССУ
+                  <span>Арена Маэстро Киноплёнки (3 фазы)</span>
+                </button>
+              </div>
+
+              <div class="controls-strip">
+                <div><strong>Движение:</strong> A / D или Стик</div>
+                <div><strong>Прыжок / Стены:</strong> Space / W</div>
+                <div><strong>Комбо ×3 / Пого:</strong> J / Z (+ Вниз в воздухе)</div>
+                <div><strong>Розовое Парирование:</strong> K / X</div>
+                <div><strong>Рывок:</strong> L / Shift</div>
+                <div><strong>Залп / Хил (33%):</strong> U / C и H / V</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charms Loadout Modal (Accessible from Title, Bench, or Pause) -->
+        <div id="overlay-charms" class="overlay-screen hidden">
+          <div class="vintage-card result-card">
+            <div class="card-inner">
+              <div class="studio-stamp">АМУЛЕТЫ ЧЕРНИЛ • МАКС. 2 СЛОТА</div>
+              <h2>СНАРЯЖЕНИЕ ПЕРА</h2>
+              <p class="subtitle">Находи новые амулеты в Кинобудке и Джазовых Катакомбах</p>
+              <div id="charms-list" class="charms-list"></div>
+              <div class="modal-actions">
+                <button id="btn-close-charms" class="vintage-btn primary">✓ ГОТОВО</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="overlay-pause" class="overlay-screen hidden">
+          <div class="vintage-card compact-card">
+            <div class="card-inner">
+              <div class="studio-stamp">АНТРАКТ</div>
+              <h2>ПАУЗА</h2>
+              <div class="modal-actions">
+                <button id="btn-resume" class="vintage-btn primary">▶ ПРОДОЛЖИТЬ</button>
+                <button id="btn-open-charms-pause" class="vintage-btn">✦ АМУЛЕТЫ</button>
+                <button id="btn-restart-pause" class="vintage-btn">↻ ЗАНОВО</button>
+                <button id="btn-menu-pause" class="vintage-btn">⌂ В ГЛАВНОЕ МЕНЮ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Victory Rank Card (Cuphead Style!) -->
+        <div id="overlay-victory" class="overlay-screen hidden">
+          <div class="vintage-card result-card">
+            <div class="card-inner">
+              <div class="studio-stamp" id="victory-stamp">СНЯТО! KNOCKOUT!</div>
+              <div class="rank-row">
+                <div id="rank-badge" class="rank-badge">S</div>
+                <div>
+                  <h2 id="rank-title">ЗОЛОТОЙ КАДР!</h2>
+                  <p class="subtitle">Маэстро Киноплёнка повержен</p>
+                </div>
+              </div>
+              <div class="stats-grid" id="victory-stats"></div>
+              <div class="modal-actions horizontal">
+                <button id="btn-rematch" class="vintage-btn accent">★ РЕВАНШ С БОССОМ</button>
+                <button id="btn-menu-win" class="vintage-btn primary">⌂ В МЕНЮ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Card -->
+        <div id="overlay-gameover" class="overlay-screen hidden">
+          <div class="vintage-card compact-card">
+            <div class="card-inner">
+              <div class="studio-stamp">ПЛЁНКА ПОРВАЛАСЬ!</div>
+              <h2>ДУБЛЬ ПРОВАЛЕН</h2>
+              <p class="subtitle" id="gameover-tip">
+                Совет: 3 отражённых розовых атаки оглушают Маэстро Киноплёнку для огромного комбо!
+              </p>
+              <div class="modal-actions">
+                <button id="btn-retry" class="vintage-btn primary">↻ ПОПРОБОВАТЬ СНОВА</button>
+                <button id="btn-menu-over" class="vintage-btn">⌂ В МЕНЮ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ink &amp; Reel</string>
+    <string name="title_activity_main">Ink &amp; Reel</string>
+    <string name="package_name">com.inkandreel.studio</string>
+    <string name="custom_url_scheme">com.inkandreel.studio</string>
+</resources>
